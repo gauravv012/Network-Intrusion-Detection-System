@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AegisNet | Network Traffic Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="topbar">
+      <a href="/" class="brand"
+        ><span class="brand-mark">A<span></span></span
+        ><span><b>AegisNet</b><small>Network Intelligence</small></span></a
+      >
+      <div class="nav-links">
+        <a class="active" href="/">Overview</a><a href="#analyze">Analyze</a
+        ><a href="#pipeline">How it works</a><a href="/about">About</a>
+      </div>
+      <button class="menu-button" aria-label="Open menu">&#9776;</button>
+    </nav>
+
+    <main>
+      <section class="hero shell">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span> NETWORK SECURITY / ANOMALY
+            DETECTION
+          </div>
+          <h1>Network<br /><em>Traffic Analysis</em></h1>
+          <p class="hero-lede">
+            Detect unusual HTTP traffic with an LSTM Autoencoder.
+          </p>
+          <p class="hero-detail">
+            Analyze KDD99-compatible network traffic through the same
+            preprocessing pipeline used during model training, then identify
+            anomalous windows through reconstruction error.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#analyze"
+              >Analyze traffic <span>&rarr;</span></a
+            ><a class="button button-quiet" href="#pipeline"
+              >View pipeline <span>&darr;</span></a
+            >
+          </div>
+          <div class="hero-footnote">
+            <span>MODEL STATUS</span><b>READY</b><span>DATASET</span
+            ><b>KDD CUP 99</b>
+          </div>
+        </div>
+        <div class="topology-wrap reveal">
+          <canvas
+            id="network-scene"
+            class="network-scene"
+            aria-label="Interactive three-dimensional network topology"
+          ></canvas>
+          <div class="topology-label label-internet">INTERNET</div>
+          <div class="topology-label label-router">CORE ROUTER</div>
+          <div class="topology-label label-server">HTTP SERVER</div>
+          <svg
+            class="topology"
+            viewBox="0 0 600 430"
+            role="img"
+            aria-label="Network topology visualization"
+          >
+            <defs>
+              <filter id="soft"><feGaussianBlur stdDeviation="4" /></filter>
+              <linearGradient id="pathBlue" x1="0" x2="1">
+                <stop stop-color="#8db7ff" />
+                <stop offset="1" stop-color="#2563eb" />
+              </linearGradient>
+            </defs>
+            <path
+              class="topo-line faint"
+              d="M300 40 L300 130 M300 190 L130 330 M300 190 L300 330 M300 190 L470 330"
+            />
+            <path
+              class="topo-line"
+              d="M300 55 L300 138 M300 192 L130 320 M300 192 L300 320 M300 192 L470 320"
+            />
+            <circle class="node-core" cx="300" cy="165" r="28" />
+            <circle class="node node-internet" cx="300" cy="42" r="12" />
+            <circle class="node" cx="130" cy="333" r="19" />
+            <circle class="node" cx="300" cy="333" r="19" />
+            <circle class="node node-server" cx="470" cy="333" r="19" />
+            <circle class="pulse-dot" cx="300" cy="92" r="4">
+              <animate
+                attributeName="cy"
+                values="55;145;55"
+                dur="3s"
+                repeatCount="indefinite"
+              />
+            </circle>
+            <circle class="pulse-dot" cx="190" cy="270" r="3">
+              <animate
+                attributeName="cx"
+                values="300;130;300"
+                dur="3.8s"
+                repeatCount="indefinite"
+              />
+            </circle>
+            <text x="108" y="375">CLIENT 01</text>
+            <text x="278" y="375">CLIENT 02</text>
+            <text x="447" y="375">SERVER</text>
+            <text x="274" y="171" class="core-text">R</text>
+          </svg>
+          <div class="hud hud-left">
+            <span>TRAFFIC</span><b>HTTP</b><span>FEATURE SPACE</span><b>PCA</b>
+          </div>
+          <div class="hud hud-right">
+            <span>MODEL</span><b>LSTM AUTOENCODER</b><span>WINDOW</span
+            ><b>10 &times; N</b><span>STATUS</span
+            ><b class="ready-text">READY</b>
+          </div>
+          <div class="topology-caption">
+            <span class="legend-dot blue"></span> analyzed path
+          </div>
+        </div>
+      </section>
+
+      <section class="pipeline-strip shell" id="pipeline">
+        <div class="section-kicker">THE ACTUAL WORKFLOW</div>
+        <div class="pipeline-row">
+          {% for item in [('01','Traffic'),('02','HTTP
+          Filter'),('03','Scale'),('04','PCA'),('05','10-Row
+          Window'),('06','LSTM Autoencoder'),('07','Reconstruction
+          Error'),('08','Decision')] %}
+          <div class="pipeline-step">
+            <span>{{ item[0] }}</span><b>{{ item[1] }}</b>
+          </div>
+          {% if not loop.last %}<i class="pipeline-arrow">&rarr;</i>{% endif
+          %}{% endfor %}
+        </div>
+      </section>
+
+      <section class="analysis-section shell" id="analyze">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">RUN AN ANALYSIS</div>
+            <h2>Analyze network traffic</h2>
+            <p>Upload a KDD99-compatible CSV for anomaly analysis.</p>
+          </div>
+          <div class="format-note">
+            <b>CSV</b><span>10+ HTTP rows required</span>
+          </div>
+        </div>
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+          <label id="drop-zone" class="dropzone"
+            ><input
+              id="file"
+              name="file"
+              type="file"
+              accept=".csv,text/csv"
+              required
+            />
+            <div class="upload-icon">&#8593;</div>
+            <strong id="file-name">Drop CSV here</strong
+            ><span id="file-meta">or browse files</span
+            ><small
+              >Supported format: CSV <i></i> Maximum size: 50 MB</small
+            ></label
+          >
+          <div class="upload-footer">
+            <span class="selected-file" id="selected-file"
+              >No file selected</span
+            ><button
+              class="button button-primary"
+              type="submit"
+              id="analyze-button"
+              disabled
+            >
+              Analyze traffic <span>&rarr;</span>
+            </button>
+          </div>
+        </form>
+        <div class="processing" id="processing">
+          <div class="processing-head">
+            <span class="spinner"></span><b>Analyzing traffic</b
+            ><span id="processing-stage">Uploading file</span>
+          </div>
+          <div class="processing-track"><div id="processing-bar"></div></div>
+          <div class="processing-steps">
+            <span>Uploading</span><span>HTTP filter</span><span>Scaling</span
+            ><span>PCA</span><span>Windows</span><span>Reconstruction</span
+            ><span>Decision</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="explain-grid shell">
+        <div class="explain-intro">
+          <div class="section-kicker">DESIGNED FOR EXPLANATION</div>
+          <h2>Trace every decision.</h2>
+          <p>
+            AegisNet keeps the analytical path visible: from raw records to a
+            thresholded reconstruction score. There is no live traffic claim and
+            no invented attack label.
+          </p>
+          <a class="text-link" href="/about">Read the technical notes &rarr;</a>
+        </div>
+        <div class="method-list">
+          <div>
+            <span>01</span><b>HTTP-only filtering</b>
+            <p>
+              Focus the model on the service represented in the training
+              pipeline.
+            </p>
+          </div>
+          <div>
+            <span>02</span><b>Feature space reduction</b>
+            <p>StandardScaler and fitted PCA prepare the input dimensions.</p>
+          </div>
+          <div>
+            <span>03</span><b>Windowed reconstruction</b>
+            <p>Ten-row sequences are scored against the saved threshold.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer shell">
+      <span><b>AegisNet</b> / Network Intelligence</span
+      ><span>Flask &middot; TensorFlow &middot; Scikit-learn</span>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/network-scene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Traffic Analysis | AegisNet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="topbar">
+      <a href="/" class="brand"
+        ><span class="brand-mark">A<span></span></span
+        ><span><b>AegisNet</b><small>Network Intelligence</small></span></a
+      >
+      <div class="nav-links">
+        <a href="/">Overview</a><a class="active" href="/">Analyze</a
+        ><a href="/about">How it works</a><a href="/about">About</a>
+      </div>
+      <button class="menu-button" aria-label="Open menu">&#9776;</button>
+    </nav>
+    <main class="shell page-main">
+      <header class="page-header">
+        <div>
+          <div class="status-badge"><i></i> Analysis complete</div>
+          <h1>Traffic Analysis</h1>
+          <p>Analysis of: <b>{{ filename }}</b> &middot; {{ analyzed_at }}</p>
+        </div>
+        <a class="download-button" href="{{ url_for('download_report') }}"
+          >Download results &darr;</a
+        >
+      </header>
+      <section class="metric-grid">
+        <div class="metric">
+          <label>HTTP RECORDS</label><strong>{{ result.http_rows }}</strong
+          ><small>Filtered from uploaded CSV</small>
+        </div>
+        <div class="metric">
+          <label>TOTAL WINDOWS</label><strong>{{ result.windows }}</strong
+          ><small>10 records per window</small>
+        </div>
+        <div class="metric">
+          <label>NORMAL</label><strong>{{ result.normal_windows }}</strong
+          ><small>Below threshold</small>
+        </div>
+        <div class="metric">
+          <label>INTRUSIONS</label
+          ><strong class="danger">{{ result.intrusion_windows }}</strong
+          ><small>Above threshold</small>
+        </div>
+        <div class="metric">
+          <label>ANOMALY RATE</label
+          ><strong class="{% if result.intrusion_windows %}danger{% endif %}"
+            >{{ '%.2f'|format(result.anomaly_rate) }}%</strong
+          ><small>Intrusion windows / total</small>
+        </div>
+      </section>
+      <section class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Anomaly Score Timeline</h2>
+              <p>Normalized anomaly score by 10-record window</p>
+            </div>
+            <span class="threshold-note"
+              >THRESHOLD {{ '%.3f'|format(result.threshold) }}</span
+            >
+          </div>
+          <div class="chart-wrap"><canvas id="scoreChart"></canvas></div>
+          <div class="score-legend">
+            <span><i></i> normal score</span
+            ><span><i class="red-dot"></i> intrusion score</span
+            ><span>-- saved threshold</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Normal / Intrusion</h2>
+              <p>Window distribution</p>
+            </div>
+          </div>
+          <div class="donut-wrap"><canvas id="splitChart"></canvas></div>
+          <div class="summary-list">
+            <div><span>Total windows</span><b>{{ result.windows }}</b></div>
+            <div>
+              <span>Highest anomaly score</span
+              ><b>{{ '%.3f'|format(result.highest_score) }}</b>
+            </div>
+            <div>
+              <span>Mean anomaly score</span
+              ><b>{{ '%.3f'|format(result.average_score) }}</b>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel wide-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Detected Windows</h2>
+            <p>
+              {{ result.windows }} total windows &middot; {{
+              result.intrusion_windows }} anomalous
+            </p>
+          </div>
+          <div class="window-filters" role="group" aria-label="Window filters">
+            <button class="filter-button active" data-filter="all">
+              All Windows
+            </button>
+            <button class="filter-button" data-filter="intrusion">
+              Intrusions Only
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>WINDOW</th>
+                <th>ANOMALY SCORE</th>
+                <th>RAW RECONSTRUCTION ERROR</th>
+                <th>THRESHOLD</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in report_rows %}
+              <tr
+                class="result-row"
+                data-window="{{ row.window }}"
+                data-score="{{ row.anomaly_score }}"
+                data-raw-error="{{ row.raw_reconstruction_error }}"
+                data-threshold="{{ row.threshold }}"
+                data-start-record="{{ row.start_record }}"
+                data-end-record="{{ row.end_record }}"
+                data-status="{{ row.status }}"
+              >
+                <td class="mono">{{ row.window }}</td>
+                <td class="mono">{{ '%.4f'|format(row.anomaly_score) }}</td>
+                <td class="mono">
+                  {{ '%.6f'|format(row.raw_reconstruction_error) }}
+                </td>
+                <td class="mono">{{ '%.4f'|format(row.threshold) }}</td>
+                <td>
+                  <span
+                    class="table-status {% if row.status == 'Intrusion' %}intrusion{% endif %}"
+                    ><i></i>{{ row.status|upper }}</span
+                  >
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel wide-panel pipeline-panel">
+        <div class="section-kicker">TECHNICAL ML PIPELINE</div>
+        <div class="pipeline" aria-label="Analysis pipeline">
+          {% for step in ['KDD99 CSV', 'HTTP Filter', 'StandardScaler', 'PCA',
+          '10-Record Window', 'LSTM Autoencoder', 'Reconstruction Error',
+          'Anomaly Score', 'Decision Threshold', 'NORMAL / INTRUSION'] %}
+          <div class="pipeline-step">{{ step }}</div>
+          {% if not loop.last %}<span class="pipeline-arrow">&darr;</span>{%
+          endif %} {% endfor %}
+        </div>
+      </section>
+      <section class="technical-grid">
+        <div class="panel">
+          <div class="section-kicker">MODEL PROFILE</div>
+          <div class="technical-list">
+            <div><span>Model</span><b>LSTM Autoencoder</b></div>
+            <div><span>Dataset</span><b>KDD Cup 99</b></div>
+            <div><span>Service</span><b>HTTP</b></div>
+            <div><span>Window</span><b>10 records</b></div>
+            <div><span>Preprocessing</span><b>StandardScaler + PCA</b></div>
+            <div>
+              <span>Dimensions</span
+              ><b>{{ result.pca_components }} PCA components</b>
+            </div>
+            <div><span>Scoring</span><b>Reconstruction error</b></div>
+            <div>
+              <span>Threshold</span><b>{{ '%.4f'|format(result.threshold) }}</b>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-kicker">TRAFFIC PATTERN VISUALIZATION</div>
+          <p style="color: var(--muted); font-size: 12px; margin: 10px 0 0">
+            A visual representation of the analysis result, not literal packet
+            capture.
+          </p>
+          <div class="mini-flow">
+            <span>CLIENT</span><i>&rarr;</i
+            ><span
+              class="{% if result.intrusion_windows %}"
+              style="
+                border-color: #efc3bc;
+                color: var(--red);
+                background: #fff8f7;
+              "
+              {%
+              endif
+              %}
+              >ROUTER</span
+            ><i>&rarr;</i><span>SERVER</span>
+          </div>
+          <div class="dashboard-scene-wrap">
+            <canvas
+              id="dashboard-network-scene"
+              class="network-scene"
+              aria-label="Traffic pattern visualization"
+            ></canvas>
+          </div>
+          <div
+            class="topology-caption"
+            style="
+              position: relative;
+              bottom: auto;
+              left: auto;
+              margin-top: 26px;
+            "
+          >
+            <span class="legend-dot blue"></span> analyzed path
+            <span class="legend-dot red"></span> {{ result.intrusion_windows }}
+            flagged windows
+          </div>
+        </div>
+      </section>
+      {% if result.metrics %}
+      <section class="panel wide-panel evaluation-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">DEMO EVALUATION</div>
+            <h2>Demo Evaluation</h2>
+            <p>Computed only from labels present in this uploaded dataset.</p>
+          </div>
+          <span class="threshold-note">GROUND-TRUTH LABELS IN UPLOAD</span>
+        </div>
+        <div class="evaluation-grid">
+          <div class="confusion-grid">
+            <div>
+              <span>TRUE NEGATIVE</span><b>{{ result.metrics.confusion.tn }}</b>
+            </div>
+            <div>
+              <span>FALSE POSITIVE</span
+              ><b>{{ result.metrics.confusion.fp }}</b>
+            </div>
+            <div>
+              <span>FALSE NEGATIVE</span
+              ><b>{{ result.metrics.confusion.fn }}</b>
+            </div>
+            <div>
+              <span>TRUE POSITIVE</span><b>{{ result.metrics.confusion.tp }}</b>
+            </div>
+          </div>
+          <div class="evaluation-values">
+            <div>
+              <span>Accuracy</span
+              ><b>{{ '%.3f'|format(result.metrics.accuracy) }}</b>
+            </div>
+            <div>
+              <span>Precision</span
+              ><b>{{ '%.3f'|format(result.metrics.precision) }}</b>
+            </div>
+            <div>
+              <span>Recall</span
+              ><b>{{ '%.3f'|format(result.metrics.recall) }}</b>
+            </div>
+            <div>
+              <span>F1</span><b>{{ '%.3f'|format(result.metrics.f1) }}</b>
+            </div>
+            <div>
+              <span>ROC-AUC</span
+              ><b
+                >{% if result.metrics.roc_auc is not none %}{{
+                '%.3f'|format(result.metrics.roc_auc) }}{% else %}N/A{% endif
+                %}</b
+              >
+            </div>
+          </div>
+        </div>
+        <p class="evaluation-disclaimer">
+          These figures reflect the labels in this upload. For a broader view of
+          model performance, use a larger labeled sample.
+        </p>
+      </section>
+      {% endif %} {% if result.validated_metrics %}
+      <section class="panel wide-panel evaluation-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">VALIDATED PERFORMANCE</div>
+            <h2>Model Evaluation</h2>
+            <p>Measured on the project's validated test set.</p>
+          </div>
+        </div>
+        <div class="evaluation-values validated-values">
+          <div>
+            <span>Accuracy</span
+            ><b>{{ '%.5f'|format(result.validated_metrics.accuracy) }}</b>
+          </div>
+          <div>
+            <span>Precision</span
+            ><b>{{ '%.3f'|format(result.validated_metrics.precision) }}</b>
+          </div>
+          <div>
+            <span>Recall</span
+            ><b>{{ '%.3f'|format(result.validated_metrics.recall) }}</b>
+          </div>
+          <div>
+            <span>F1 Score</span
+            ><b>{{ '%.3f'|format(result.validated_metrics.f1) }}</b>
+          </div>
+          <div>
+            <span>ROC-AUC</span
+            ><b>{{ '%.3f'|format(result.validated_metrics.roc_auc) }}</b>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+    </main>
+    <aside class="drawer" id="detail-drawer">
+      <div class="drawer-panel">
+        <button
+          class="drawer-close"
+          id="drawer-close"
+          aria-label="Close detail"
+        >
+          &times;
+        </button>
+        <div class="section-kicker">WINDOW DETAIL</div>
+        <h2 id="drawer-title">Window 1</h2>
+        <div class="drawer-score">
+          <b id="drawer-score">0.0000</b><span>Anomaly score</span>
+        </div>
+        <div class="drawer-data">
+          <div><span>Window</span><b id="drawer-window">1</b></div>
+          <div><span>Status</span><b id="drawer-status">NORMAL</b></div>
+          <div>
+            <span>Decision threshold</span
+            ><b id="drawer-threshold">{{ '%.4f'|format(result.threshold) }}</b>
+          </div>
+          <div>
+            <span>Raw reconstruction error</span
+            ><b id="drawer-raw-error">0.000000</b>
+          </div>
+          <div>
+            <span>Normalized anomaly score</span
+            ><b id="drawer-normalized-score">0.0000</b>
+          </div>
+          <div><span>Score margin</span><b id="drawer-margin">0.0000</b></div>
+          <div><span>Record count</span><b id="drawer-record-count">10</b></div>
+          <div><span>Detection method</span><b>LSTM Autoencoder</b></div>
+          <div><span>Scoring method</span><b>Reconstruction Error</b></div>
+        </div>
+        <div class="drawer-note">
+          The reconstruction error exceeded the configured decision threshold.
+          The model reports an anomaly score; it does not classify an attack
+          type.
+        </div>
+      </div>
+    </aside>
+    <script>
+      window.analysisData={labels:{{ score_labels|tojson }},scores:{{ score_values|tojson }},statuses:{{ result.statuses|tojson }},threshold:{{ result.threshold }},normal:{{ result.normal_windows }},intrusion:{{ result.intrusion_windows }}};
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script>
+      window.networkAnalysis={intrusions:{{ result.intrusion_windows }}};
+    </script>
+    <script src="{{ url_for('static', filename='js/network-scene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  </body>
+</html>

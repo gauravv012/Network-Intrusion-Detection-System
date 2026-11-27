@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About | AegisNet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="topbar">
+      <a href="/" class="brand"
+        ><span class="brand-mark">A<span></span></span
+        ><span><b>AegisNet</b><small>Network Intelligence</small></span></a
+      >
+      <div class="nav-links">
+        <a href="/">Overview</a><a href="/#analyze">Analyze</a
+        ><a class="active" href="/about">How it works</a
+        ><a href="/about">About</a>
+      </div>
+    </nav>
+    <main class="shell page-main">
+      <section class="about-copy">
+        <div class="section-kicker">PROJECT NOTES / DEEP LEARNING</div>
+        <h1>
+          Make the model<br /><em style="color: var(--blue); font-style: normal"
+            >explainable.</em
+          >
+        </h1>
+        <p>
+          AegisNet is a college demonstration around a one-class anomaly
+          detection pipeline. It accepts stored KDD Cup 99-style records,
+          filters HTTP traffic, and scores complete ten-record windows with the
+          supplied LSTM autoencoder.
+        </p>
+      </section>
+      <section class="about-cards">
+        <article class="about-card">
+          <span>01 / INPUT</span>
+          <h2>KDD Cup 99</h2>
+          <p>
+            Upload a compatible CSV. The interface does not represent a live
+            network sensor or packet capture.
+          </p>
+        </article>
+        <article class="about-card">
+          <span>02 / TRANSFORM</span>
+          <h2>Scale + reduce</h2>
+          <p>
+            Existing StandardScaler and PCA artifacts prepare the same feature
+            space used during training.
+          </p>
+        </article>
+        <article class="about-card">
+          <span>03 / DECISION</span>
+          <h2>Reconstruct + compare</h2>
+          <p>
+            Reconstruction error becomes an anomaly score and is compared with
+            the saved threshold.
+          </p>
+        </article>
+      </section>
+      <section class="panel" style="margin-top: 14px">
+        <div class="section-kicker">PIPELINE</div>
+        <div class="mini-flow">
+          <span>TRAFFIC</span><i>&rarr;</i><span>HTTP FILTER</span><i>&rarr;</i
+          ><span>SCALE</span><i>&rarr;</i><span>PCA</span><i>&rarr;</i
+          ><span>10 &times; N</span><i>&rarr;</i><span>LSTM</span><i>&rarr;</i
+          ><span>DECISION</span>
+        </div>
+      </section>
+    </main>
+    <footer class="footer shell">
+      <span><b>AegisNet</b> / Network Intelligence</span
+      ><span>Flask &middot; TensorFlow &middot; Scikit-learn</span>
+    </footer>
+  </body>
+</html>

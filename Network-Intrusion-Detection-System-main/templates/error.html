@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis error | AegisNet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="topbar">
+      <a href="/" class="brand"
+        ><span class="brand-mark">A<span></span></span
+        ><span><b>AegisNet</b><small>Network Intelligence</small></span></a
+      >
+    </nav>
+    <main class="shell error-page">
+      <div class="error-box">
+        <div class="section-kicker">ANALYSIS INTERRUPTED</div>
+        <h1>The file could not be analyzed.</h1>
+        <p>{{ message }}</p>
+        <a href="/" class="button button-primary"
+          >Back to upload <span>&rarr;</span></a
+        >
+      </div>
+    </main>
+  </body>
+</html>
